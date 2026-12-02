@@ -165,9 +165,19 @@ footer {
 footer span { padding: 0 5px; color: #a9d17f; }
 
 @media (max-width: 520px) {
-  .page-shell { padding: 82px 18px 76px; }
-  .back-link { top: 25px; left: 20px; }
-  .login-card { padding: 32px 25px 25px; border-radius: 16px; }
+  .page-shell {
+    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: max(76px, calc(env(safe-area-inset-top) + 48px)) 16px 24px;
+  }
+  .back-link { top: max(20px, env(safe-area-inset-top)); left: 16px; }
+  .login-card { padding: 30px 22px 24px; border-radius: 16px; }
   h1 { font-size: 28px; }
+  footer {
+    position: static;
+    margin-top: 20px;
+    text-align: center;
+  }
 }
 

@@ -13,6 +13,7 @@
   display: grid;
   gap: 18px;
   width: min(100%, 760px);
+  min-width: 0;
   padding: 28px 28px 26px;
   border: 1px solid rgba(120, 150, 110, 0.18);
   border-radius: 28px;
@@ -549,5 +550,38 @@
   .success-button,
   .danger-button {
     width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .game-page-shell {
+    min-height: 100svh;
+    place-items: start center;
+    padding: 20px 12px;
+  }
+
+  .game-card {
+    gap: 16px;
+    padding: 20px 14px;
+    border-radius: 18px;
+  }
+
+  .game-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .brand-pill {
+    margin-left: auto;
+    padding: 8px 12px;
+    font-size: 10px;
+  }
+
+  .question-box {
+    padding: 18px 14px;
+  }
+
+  .navigation-actions {
+    gap: 8px;
   }
 }

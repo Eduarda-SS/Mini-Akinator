@@ -12,7 +12,7 @@ body {
 
 .animator-page {
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 /* NAVBAR */
@@ -147,8 +147,9 @@ body {
 /* ANIMAIS */
 
 .animal-decoration {
-  width: 440px;
-  height: 440px;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  flex: 0 1 440px;
   position: relative;
   display: flex;
   align-items: center;
@@ -161,14 +162,14 @@ body {
 }
 
 .circle-one {
-  width: 360px;
-  height: 360px;
+  width: 82%;
+  aspect-ratio: 1;
   background: #dcebdc;
 }
 
 .circle-two {
-  width: 250px;
-  height: 250px;
+  width: 57%;
+  aspect-ratio: 1;
   background: #c6dfca;
 }
 
@@ -180,32 +181,33 @@ body {
 }
 
 .animal-one {
-  font-size: 110px;
-  top: 125px;
-  left: 155px;
+  font-size: clamp(64px, 8vw, 110px);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .animal-two {
-  top: 40px;
-  left: 45px;
+  top: 9%;
+  left: 10%;
   transform: rotate(-15deg);
 }
 
 .animal-three {
-  right: 15px;
-  top: 90px;
+  right: 3%;
+  top: 20%;
   transform: rotate(10deg);
 }
 
 .animal-four {
-  bottom: 35px;
-  left: 60px;
+  bottom: 8%;
+  left: 14%;
   transform: rotate(12deg);
 }
 
 .animal-five {
-  right: 55px;
-  bottom: 35px;
+  right: 12%;
+  bottom: 8%;
   transform: rotate(-10deg);
 }
 
@@ -257,6 +259,7 @@ body {
 
 @media (max-width: 800px) {
   .hero {
+    min-height: 0;
     padding-top: 30px;
     flex-direction: column;
     text-align: center;
@@ -275,33 +278,75 @@ body {
   }
 
   .animal-decoration {
-    width: 330px;
-    height: 330px;
+    width: min(100%, 330px);
+    flex-basis: auto;
     margin-top: 30px;
   }
 
   .circle-one {
-    width: 280px;
-    height: 280px;
+    width: 85%;
   }
 
   .circle-two {
-    width: 190px;
-    height: 190px;
-  }
-
-  .animal-one {
-    font-size: 80px;
-    top: 100px;
-    left: 115px;
+    width: 58%;
   }
 
   .animal {
-    font-size: 45px;
+    font-size: clamp(40px, 12vw, 45px);
+  }
+
+  .animal-one {
+    font-size: clamp(56px, 18vw, 80px);
   }
 
   .steps {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    min-height: 68px;
+    height: auto;
+    padding: 12px 5%;
+  }
+
+  .logo {
+    font-size: 21px;
+  }
+
+  .login-button {
+    padding: 9px 16px;
+  }
+
+  .hero {
+    padding: 24px 5% 36px;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 9vw, 42px);
+    letter-spacing: -1.5px;
+  }
+
+  .hero p {
+    margin-top: 18px;
+    font-size: 16px;
+  }
+
+  .animal-decoration {
+    margin-top: 24px;
+  }
+
+  .how-it-works {
+    padding: 40px 5% 56px;
+  }
+
+  .how-it-works h2 {
+    font-size: 26px;
+  }
+
+  .step {
+    padding: 20px;
   }
 }
 

@@ -9,7 +9,7 @@ Interface React/Vite do jogo e do painel administrativo. Os HTMLs na raiz do fro
 - `src/features/game/`: páginas, componentes, dados e estilos do jogo.
 - `src/features/admin/`: autenticação e páginas de gerenciamento.
 - `src/styles/`: estilos globais.
-- `tests/`: testes locais de navegação usando o runner nativo do Node.
+- `tests/`: testes de navegação e responsividade com Node, além dos testes de interface com Vitest e Testing Library. Os testes de interface seguem a estrutura de funcionalidades em `tests/features/`.
 
 ## Executar
 
