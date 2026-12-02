@@ -1,7 +1,8 @@
-"""
-main.py — Backend Akinator de Animais (FastAPI + POO + UCI Zoo Dataset em memória)
-Execução: uvicorn main:app --reload
+"""Compatibility entrypoint; prefer ``uvicorn akinator_api.app:app``."""
 
+#from akinator_api.app import *
+
+"""
 Dependências:
     pip install fastapi uvicorn pandas
 """
