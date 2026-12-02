@@ -55,11 +55,21 @@ class Caracteristica:
 class Animal:
     """Representa um animal e seu dicionário de atributos booleanos."""
 
-    def __init__(self, id: int, nome: str, caracteristicas: Dict[str, bool], criado_em: Optional[str] = None):
+    def __init__(
+        self,
+        id: int,
+        nome: str,
+        caracteristicas: Dict[str, bool],
+        criado_em: Optional[str] = None,
+        class_type: int = 0,
+    ):
         self.id = id
         self.nome = nome
         self.caracteristicas = caracteristicas or {}
         self.criado_em = criado_em
+        # Classe do dataset UCI Zoo: 1 mamífero, 2 ave, 3 réptil, 4 peixe,
+        # 5 anfíbio, 6 inseto, 7 invertebrado. 0 = desconhecida (animal aprendido).
+        self.class_type = int(class_type or 0)
 
     def compativel_com(self, atributo: str, valor_esperado: bool) -> bool:
         """Verifica se o animal possui (ou não) determinado atributo."""
@@ -86,6 +96,7 @@ class Animal:
             "nome": self.nome,
             "caracteristicas": self.caracteristicas,
             "criado_em": self.criado_em,
+            "class_type": self.class_type,
         }
 
 
@@ -227,6 +238,7 @@ class AnimalRepository:
                 id=index + 1,
                 nome=nome_traduzido,
                 caracteristicas=caracteristicas,
+                class_type=int(row["class_type"]),
             ))
         return animais
 
@@ -292,12 +304,13 @@ class AnimalRepository:
             atributo = f"{atributo}_extra"
         return self.criar_caracteristica(atributo, pergunta)
 
-    def criar_animal(self, nome: str, caracteristicas: Dict[str, bool]) -> Animal:
+    def criar_animal(self, nome: str, caracteristicas: Dict[str, bool], class_type: int = 0) -> Animal:
         novo = Animal(
             id=self._next_animal_id,
             nome=nome,
             caracteristicas=caracteristicas,
             criado_em=datetime.now(timezone.utc).isoformat(),
+            class_type=class_type,
         )
         self._next_animal_id += 1
         self._animais.append(novo)
@@ -321,6 +334,200 @@ class AnimalRepository:
 
 # Instância única do repositório (carrega o dataset uma vez, na subida da API)
 repository = AnimalRepository()
+
+# ----------------------------------------------------------------------------
+# Modo Classificação — grupos montados a partir das características
+# ----------------------------------------------------------------------------
+#
+# Cada grupo define uma regra sobre o animal (classe do dataset ou atributo
+# booleano) e o texto didático exibido ao jogador. Os animais de cada rodada
+# são escolhidos automaticamente: basta pertencer ao grupo pela regra.
+
+GRUPOS_CLASSIFICACAO: List[Dict] = [
+    {
+        "id": "classe",
+        "nome": "Classe biológica",
+        "descricao": "Classifique o animal no grande grupo biológico a que ele pertence.",
+        "grupos": [
+            {
+                "id": "mamifero",
+                "nome": "Mamífero",
+                "descricao": "Amamenta os filhotes, tem coluna vertebral e é endotérmico.",
+                "caracteristicas": [
+                    "Produz leite e amamenta os filhotes",
+                    "Tem coluna vertebral",
+                    "É endotérmico (mantém a temperatura do corpo)",
+                    "Tem pelos",
+                ],
+                "regra": {"tipo": "class_type", "valor": 1},
+            },
+            {
+                "id": "ave",
+                "nome": "Ave",
+                "descricao": "Tem penas, bota ovos e é endotérmica.",
+                "caracteristicas": [
+                    "Tem penas",
+                    "Bota ovos",
+                    "Tem coluna vertebral",
+                    "É endotérmica",
+                ],
+                "regra": {"tipo": "class_type", "valor": 2},
+            },
+            {
+                "id": "reptil",
+                "nome": "Réptil",
+                "descricao": "Tem pele seca com escamas, bota ovos e é ectotérmico.",
+                "caracteristicas": [
+                    "Pele seca coberta por escamas",
+                    "Bota ovos",
+                    "Tem coluna vertebral",
+                    "É ectotérmico (depende do ambiente para se aquecer)",
+                ],
+                "regra": {"tipo": "class_type", "valor": 3},
+            },
+            {
+                "id": "peixe",
+                "nome": "Peixe",
+                "descricao": "Vive na água, respira por brânquias e nada com barbatanas.",
+                "caracteristicas": [
+                    "Tem barbatanas",
+                    "Vive na água",
+                    "Tem coluna vertebral",
+                    "É ectotérmico",
+                ],
+                "regra": {"tipo": "class_type", "valor": 4},
+            },
+            {
+                "id": "anfibio",
+                "nome": "Anfíbio",
+                "descricao": "Tem pele úmida, nasce na água e vive entre a água e a terra.",
+                "caracteristicas": [
+                    "Pele úmida e permeável",
+                    "Nasce como girino na água",
+                    "Tem coluna vertebral",
+                    "É ectotérmico",
+                ],
+                "regra": {"tipo": "class_type", "valor": 5},
+            },
+            {
+                "id": "inseto",
+                "nome": "Inseto",
+                "descricao": "Corpo dividido em três partes, seis pernas e sem coluna vertebral.",
+                "caracteristicas": [
+                    "Corpo em cabeça, tórax e abdômen",
+                    "Seis pernas",
+                    "Não tem coluna vertebral",
+                    "Muitos têm asas",
+                ],
+                "regra": {"tipo": "class_type", "valor": 6},
+            },
+            {
+                "id": "invertebrado",
+                "nome": "Invertebrado",
+                "descricao": "Não tem coluna vertebral; inclui moluscos, crustáceos e vermes.",
+                "caracteristicas": [
+                    "Não tem coluna vertebral",
+                    "Corpo mole ou protegido por concha ou carapaça",
+                    "Pode viver na água ou em terra",
+                ],
+                "regra": {"tipo": "class_type", "valor": 7},
+            },
+        ],
+    },
+    {
+        "id": "habitat",
+        "nome": "Habitat",
+        "descricao": "Diga onde o animal passa a maior parte da vida.",
+        "grupos": [
+            {
+                "id": "aquatico",
+                "nome": "Aquático",
+                "descricao": "Vive na água doce ou salgada.",
+                "caracteristicas": [
+                    "Passa a maior parte da vida na água",
+                    "Pode ter brânquias, nadadeiras ou outro tipo de adaptação",
+                ],
+                "regra": {"tipo": "atributo", "atributo": "aquatic", "valor": True},
+            },
+            {
+                "id": "terrestre",
+                "nome": "Terrestre",
+                "descricao": "Vive fora da água, em terra firme.",
+                "caracteristicas": [
+                    "Vive em terra firme",
+                    "Respira ar",
+                    "Pode andar, correr, cavar ou voar",
+                ],
+                "regra": {"tipo": "atributo", "atributo": "aquatic", "valor": False},
+            },
+        ],
+    },
+]
+
+CLASSIFICACAO_PONTOS_ACERTO = 10
+
+# Partidas de classificação ativas: game_id -> sessão
+classificacao_jogos: Dict[str, Dict] = {}
+
+
+def buscar_categoria_classificacao(categoria_id: str) -> Optional[Dict]:
+    return next((categoria for categoria in GRUPOS_CLASSIFICACAO if categoria["id"] == categoria_id), None)
+
+
+def animal_pertence_ao_grupo(animal: Animal, grupo: Dict) -> bool:
+    """Aplica a regra do grupo (classe do dataset ou atributo booleano)."""
+    regra = grupo["regra"]
+    if regra["tipo"] == "class_type":
+        return animal.class_type == regra["valor"]
+    if regra["tipo"] == "atributo":
+        return bool(animal.caracteristicas.get(regra["atributo"], False)) == regra["valor"]
+    return False
+
+
+def grupo_do_animal(animal: Animal, categoria: Dict) -> Optional[Dict]:
+    return next(
+        (grupo for grupo in categoria["grupos"] if animal_pertence_ao_grupo(animal, grupo)),
+        None,
+    )
+
+
+def contar_animais_do_grupo(grupo: Dict) -> int:
+    return sum(animal_pertence_ao_grupo(animal, grupo) for animal in repository.listar_animais())
+
+
+def grupo_publico(grupo: Dict, com_total: bool = False) -> Dict:
+    dados = {
+        "id": grupo["id"],
+        "nome": grupo["nome"],
+        "descricao": grupo["descricao"],
+        "caracteristicas": list(grupo["caracteristicas"]),
+    }
+    if com_total:
+        dados["totalAnimais"] = contar_animais_do_grupo(grupo)
+    return dados
+
+
+def montar_rodada_classificacao(sessao: Dict) -> Dict:
+    """Sorteia até 3 grupos errados como alternativas para o animal da rodada."""
+    categoria = sessao["categoria"]
+    animal = sessao["animais"][sessao["indice"]]
+    grupo_correto = grupo_do_animal(animal, categoria)
+    distratores = [
+        grupo
+        for grupo in categoria["grupos"]
+        if grupo_correto is not None
+        and grupo["id"] != grupo_correto["id"]
+        and contar_animais_do_grupo(grupo) > 0
+    ]
+    random.shuffle(distratores)
+    opcoes = ([grupo_correto] if grupo_correto is not None else []) + distratores[:3]
+    random.shuffle(opcoes)
+    return {
+        "numero": sessao["indice"] + 1,
+        "total": len(sessao["animais"]),
+        "animal": {"id": animal.id, "nome": animal.nome},
+        "opcoes": [{"id": grupo["id"], "nome": grupo["nome"]} for grupo in opcoes],
+    }
 
 # ----------------------------------------------------------------------------
 # Jogo — motor principal
@@ -570,6 +777,16 @@ class AdminAnimalIn(BaseModel):
 
 class AdminQuestionIn(BaseModel):
     pergunta: str = Field(min_length=1, max_length=255)
+
+
+class ClassificacaoStartRequest(BaseModel):
+    categoria: str = "classe"
+    totalRodadas: int = Field(default=5, ge=1, le=20)
+
+
+class ClassificacaoAnswerRequest(BaseModel):
+    gameId: str
+    grupoId: str
 
 
 class QuestionOut(BaseModel):
@@ -921,6 +1138,103 @@ def admin_remover_caracteristica(caracteristica_id: int):
     if caracteristica is None:
         raise HTTPException(status_code=404, detail="Pergunta não encontrada.")
     return {"message": "Pergunta excluída; suas respostas foram removidas dos animais."}
+
+
+@app.get("/api/classificacao/grupos")
+def classificacao_listar_grupos():
+    """Categorias de classificação com os grupos e quantos animais cada um tem."""
+    return {
+        "categorias": [
+            {
+                "id": categoria["id"],
+                "nome": categoria["nome"],
+                "descricao": categoria["descricao"],
+                "grupos": [grupo_publico(grupo, com_total=True) for grupo in categoria["grupos"]],
+            }
+            for categoria in GRUPOS_CLASSIFICACAO
+        ]
+    }
+
+
+@app.post("/api/classificacao/start")
+def classificacao_start(payload: ClassificacaoStartRequest):
+    """Sorteia animais que pertencem aos grupos da categoria escolhida."""
+    categoria = buscar_categoria_classificacao(payload.categoria)
+    if categoria is None:
+        raise HTTPException(status_code=404, detail="Categoria de classificação não encontrada.")
+
+    animais = [
+        animal
+        for animal in repository.listar_animais()
+        if grupo_do_animal(animal, categoria) is not None
+    ]
+    if not animais:
+        raise HTTPException(status_code=409, detail="Não há animais disponíveis para esta categoria.")
+    random.shuffle(animais)
+
+    total_rodadas = min(payload.totalRodadas, len(animais))
+    game_id = str(uuid.uuid4())
+    sessao = {
+        "categoria": categoria,
+        "animais": animais[:total_rodadas],
+        "indice": 0,
+        "acertos": 0,
+        "pontos": 0,
+    }
+    classificacao_jogos[game_id] = sessao
+
+    return {
+        "gameId": game_id,
+        "categoria": {
+            "id": categoria["id"],
+            "nome": categoria["nome"],
+            "descricao": categoria["descricao"],
+        },
+        "rodada": montar_rodada_classificacao(sessao),
+        "pontos": 0,
+        "acertos": 0,
+    }
+
+
+@app.post("/api/classificacao/answer")
+def classificacao_answer(payload: ClassificacaoAnswerRequest):
+    """Confere o grupo escolhido, pontua e devolve a próxima rodada."""
+    sessao = classificacao_jogos.get(payload.gameId)
+    if sessao is None:
+        raise HTTPException(status_code=404, detail="Sessão de classificação não encontrada.")
+
+    categoria = sessao["categoria"]
+    animal = sessao["animais"][sessao["indice"]]
+    grupo_correto = grupo_do_animal(animal, categoria)
+    grupo_escolhido = next(
+        (grupo for grupo in categoria["grupos"] if grupo["id"] == payload.grupoId),
+        None,
+    )
+    if grupo_escolhido is None:
+        raise HTTPException(status_code=422, detail="Grupo inválido para esta categoria.")
+
+    acertou = grupo_correto is not None and grupo_escolhido["id"] == grupo_correto["id"]
+    if acertou:
+        sessao["acertos"] += 1
+        sessao["pontos"] += CLASSIFICACAO_PONTOS_ACERTO
+
+    sessao["indice"] += 1
+    finalizado = sessao["indice"] >= len(sessao["animais"])
+    resposta = {
+        "correto": acertou,
+        "grupoEscolhidoId": grupo_escolhido["id"],
+        "grupoCorreto": grupo_publico(grupo_correto) if grupo_correto else None,
+        "animal": {"id": animal.id, "nome": animal.nome},
+        "pontos": sessao["pontos"],
+        "acertos": sessao["acertos"],
+        "rodadaConcluida": sessao["indice"],
+        "totalRodadas": len(sessao["animais"]),
+        "finalizado": finalizado,
+        "proximaRodada": None if finalizado else montar_rodada_classificacao(sessao),
+    }
+    if finalizado:
+        del classificacao_jogos[payload.gameId]
+    return resposta
 
 
 @app.get("/")

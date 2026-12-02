@@ -4,6 +4,7 @@ import AdminLogin from "/adminLogin.jsx";
 import GamePage from "./gamePage/gamePage.jsx";
 import Adivinha from "./gamePage/Adivinha.jsx";
 import Personalizado from "./gamePage/Personalizado.jsx";
+import Classificacao from "./gamePage/Classificacao.jsx";
 import "./style.css";
 import Animator from "./homepage/Animator";
 
@@ -49,6 +50,8 @@ function App() {
 
   if (page === "personalizado") {
     return <Personalizado onBackHome={() => setPage("home")} />;
+  if (page === "classificacao") {
+    return <Classificacao onBackHome={() => setPage("home")} />;
   }
 
   return (
@@ -57,6 +60,7 @@ function App() {
       onPlay={() => setPage("game")}
       onPlayAdivinha={() => setPage("adivinha")}
       onPlayPersonalizado={() => setPage("personalizado")}
+      onPlayClassificacao={() => setPage("classificacao")}
     />
   );
 }
