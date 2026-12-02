@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import AdminLogin from "/adminLogin.jsx";
 import GamePage from "./gamePage/gamePage.jsx";
 import Adivinha from "./gamePage/Adivinha.jsx";
+import AdivinhaPersonalizado from "./gamePage/AdivinhaPersonalizado.jsx";
 import Personalizado from "./gamePage/Personalizado.jsx";
 import Classificacao from "./gamePage/Classificacao.jsx";
 import "./style.css";
@@ -48,8 +49,13 @@ function App() {
     return <Adivinha onBackHome={() => setPage("home")} />;
   }
 
+  if (page === "adivinhaPersonalizado") {
+    return <AdivinhaPersonalizado onBackHome={() => setPage("home")} />;
+  }
+
   if (page === "personalizado") {
     return <Personalizado onBackHome={() => setPage("home")} />;
+  }
   if (page === "classificacao") {
     return <Classificacao onBackHome={() => setPage("home")} />;
   }
@@ -59,6 +65,7 @@ function App() {
       onLogin={() => setPage("login")}
       onPlay={() => setPage("game")}
       onPlayAdivinha={() => setPage("adivinha")}
+      onPlayAdivinhaPersonalizado={() => setPage("adivinhaPersonalizado")}
       onPlayPersonalizado={() => setPage("personalizado")}
       onPlayClassificacao={() => setPage("classificacao")}
     />

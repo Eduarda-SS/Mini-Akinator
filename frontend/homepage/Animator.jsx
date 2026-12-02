@@ -1,6 +1,6 @@
 import "./homepage.css";
 
-function Animator({ onLogin, onPlay, onPlayAdivinha, onPlayPersonalizado, onPlayClassificacao }) {
+function Animator({ onLogin, onPlay, onPlayAdivinha, onPlayAdivinhaPersonalizado, onPlayPersonalizado, onPlayClassificacao }) {
   return (
     <div className="animator-page">
       <header className="navbar">
@@ -35,6 +35,10 @@ function Animator({ onLogin, onPlay, onPlayAdivinha, onPlayPersonalizado, onPlay
             </button>
             <button className="play-button adivinha-button" onClick={onPlayAdivinha}>
               Jogar Modo Adivinha
+              <span>→</span>
+            </button>
+            <button className="play-button adivinha-button" onClick={onPlayAdivinhaPersonalizado}>
+              Jogar Modo Adivinha Personalizado
               <span>→</span>
             </button>
             <button className="play-button personalizado-button" onClick={onPlayPersonalizado}>
