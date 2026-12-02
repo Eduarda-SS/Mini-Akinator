@@ -240,3 +240,14 @@
     width: 100%;
   }
 }
+
+@media (max-width: 420px) {
+  .classificacao-card {
+    gap: 16px;
+    padding: 20px 14px;
+  }
+
+  .feedback-card {
+    padding: 16px 14px;
+  }
+}

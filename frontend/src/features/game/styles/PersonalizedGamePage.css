@@ -59,3 +59,19 @@
   flex-shrink: 0;
   accent-color: #2f7d4d;
 }
+
+@media (max-width: 560px) {
+  .personalizado-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .personalizado-toolbar > div {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .personalizado-toolbar .ghost-button {
+    flex: 1 1 120px;
+  }
+}

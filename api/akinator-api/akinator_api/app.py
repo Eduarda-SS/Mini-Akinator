@@ -1,7 +1,9 @@
 import os
 import random
+from pathlib import Path
 
 import pandas as pd
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -21,6 +23,8 @@ from akinator_api.services.game_engine import Jogo
 from akinator_api.services.game_flow import avancar_jogo
 from akinator_api.services.sessions import GameSessionStore
 
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 app = FastAPI(title="Akinator de Animais API")
 

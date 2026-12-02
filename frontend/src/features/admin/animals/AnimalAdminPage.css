@@ -105,7 +105,7 @@
   padding: 18px 22px;
   border-bottom: 1px solid rgba(203, 220, 207, .1);
 }
-.animais-busca { position: relative; flex: 1; max-width: 360px; color: #758078; }
+.animais-busca { position: relative; flex: 1; min-width: 0; max-width: 360px; color: #758078; }
 .animais-busca svg { position: absolute; top: 13px; left: 13px; pointer-events: none; }
 .animais-page .animais-input {
   width: 100%;
@@ -279,9 +279,11 @@
 @media (max-width: 640px) {
   .animais-page { padding: 32px 16px 28px; }
   .animais-header { flex-direction: column; align-items: stretch; }
-  .animais-header-actions { justify-content: flex-start; }
+  .animais-header-actions { width: 100%; justify-content: flex-start; }
+  .animais-header-actions .animais-btn { flex: 1 1 140px; }
   .animais-page h1 { font-size: 28px; }
-  .animais-toolbar { padding: 14px 16px; }
+  .animais-toolbar { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+  .animais-busca { width: 100%; max-width: none; }
   .animais-linha.cabecalho { display: none; }
   .animais-linha {
     grid-template-columns: 1fr auto;
@@ -292,7 +294,21 @@
   .animais-acoes { grid-column: 2; grid-row: 1 / span 3; align-self: start; }
   .animais-meta { grid-column: 1; font-size: 13px; }
   .animais-meta::before { content: attr(data-rotulo) ": "; color: #78847b; }
-  .animais-modal { padding: 22px 18px 18px; border-radius: 16px; }
-  .animais-caracteristicas li { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .animais-modal-acoes .animais-btn { flex: 1; }
+  .animais-overlay { padding: 12px; }
+  .animais-modal {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 22px 18px 18px;
+    border-radius: 16px;
+  }
+  .animais-modal-acoes { flex-wrap: wrap; }
+  .animais-modal-acoes .animais-btn { flex: 1 1 120px; }
+}
+
+@media (max-width: 380px) {
+  .animais-header-actions { flex-direction: column; align-items: stretch; }
+  .animais-header-actions .animais-btn { width: 100%; }
+  .animais-toolbar { padding: 12px; }
+  .animais-linha { padding: 12px; }
+  .animais-modal { padding: 18px 14px 14px; }
 }
