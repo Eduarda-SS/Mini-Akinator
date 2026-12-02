@@ -2,6 +2,9 @@ import { useState } from "react";
 import { Eye, EyeOff, PawPrint, ShieldCheck } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_ADMIN_API_URL ?? "http://localhost:8000";
+// const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const DEMO_EMAIL = "admin@akinator.com";
+const DEMO_PASSWORD = "Admin123!";
 
 export default function AdminLogin({ onBack, onLogin }) {
   const [email, setEmail] = useState("");
