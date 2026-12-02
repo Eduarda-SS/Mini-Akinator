@@ -125,6 +125,15 @@ body {
   background: #c96025;
 }
 
+.play-button.classificacao-button {
+  background: #3a7ca5;
+  box-shadow: 0 8px 20px rgba(58, 124, 165, 0.18);
+}
+
+.play-button.classificacao-button:hover {
+  background: #2f6687;
+}
+
 .play-button span {
   margin-left: 12px;
   font-size: 20px;
@@ -294,4 +303,13 @@ body {
   .steps {
     flex-direction: column;
   }
+}
+
+.personalizado-button {
+  background: #3a6ea5;
+  box-shadow: 0 8px 20px rgba(58, 110, 165, 0.18);
+}
+
+.personalizado-button:hover {
+  background: #2d5a8a;
 }
