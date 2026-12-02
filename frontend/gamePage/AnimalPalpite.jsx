@@ -11,7 +11,7 @@ function limitarTexto(texto, maximo = 220) {
   return ultimoPonto > 80 ? corte.slice(0, ultimoPonto + 1) : `${corte.trimEnd()}…`;
 }
 
-export default function AnimalPalpite({ nome, label = "Meu palpite" }) {
+export default function AnimalPalpite({ nome, label = "Meu palpite", showDescricao = true }) {
   const info = getAnimalInfo(nome);
   const [imagem, setImagem] = useState(null);
   const [extrato, setExtrato] = useState("");
@@ -54,7 +54,7 @@ export default function AnimalPalpite({ nome, label = "Meu palpite" }) {
       <div className="animal-palpite-info">
         <p className="animal-palpite-label">{label}</p>
         <h2>{nome}</h2>
-        <p className="animal-palpite-descricao">{descricao}</p>
+        {showDescricao && <p className="animal-palpite-descricao">{descricao}</p>}
       </div>
     </div>
   );

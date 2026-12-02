@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import AdminLogin from "/adminLogin.jsx";
 import GamePage from "./gamePage/gamePage.jsx";
 import Adivinha from "./gamePage/Adivinha.jsx";
+import Classificacao from "./gamePage/Classificacao.jsx";
 import "./style.css";
 import Animator from "./homepage/Animator";
 
@@ -46,11 +47,16 @@ function App() {
     return <Adivinha onBackHome={() => setPage("home")} />;
   }
 
+  if (page === "classificacao") {
+    return <Classificacao onBackHome={() => setPage("home")} />;
+  }
+
   return (
     <Animator
       onLogin={() => setPage("login")}
       onPlay={() => setPage("game")}
       onPlayAdivinha={() => setPage("adivinha")}
+      onPlayClassificacao={() => setPage("classificacao")}
     />
   );
 }
