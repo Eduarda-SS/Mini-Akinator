@@ -4,7 +4,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 
 from akinator_api.dependencies import get_repository, get_sessions
-from akinator_api.constants import CLASSIFICACAO_PONTOS_ACERTO
+from akinator_api.constants import CLASSIFICACAO_PONTOS_ACERTO, MIN_GRUPOS_PERSONALIZADO
 from akinator_api.repositories.animal_repository import AnimalRepository
 from akinator_api.schemas.classification import (
     ClassificacaoAnswerRequest,
@@ -13,6 +13,7 @@ from akinator_api.schemas.classification import (
 from akinator_api.services.classification import (
     GRUPOS_CLASSIFICACAO,
     buscar_categoria_classificacao,
+    contar_animais_do_grupo,
     grupo_do_animal,
     grupo_publico,
     montar_rodada_classificacao,
@@ -52,6 +53,22 @@ def classificacao_start(
     categoria = buscar_categoria_classificacao(payload.categoria)
     if categoria is None:
         raise HTTPException(status_code=404, detail="Categoria de classificação não encontrada.")
+
+    # Modo personalizado: restringe a categoria aos grupos escolhidos pelo jogador
+    if payload.grupos is not None:
+        escolhidos = set(payload.grupos)
+        grupos_escolhidos = [
+            grupo
+            for grupo in categoria["grupos"]
+            if grupo["id"] in escolhidos
+            and contar_animais_do_grupo(grupo, repository) > 0
+        ]
+        if len(grupos_escolhidos) < MIN_GRUPOS_PERSONALIZADO:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Selecione pelo menos {MIN_GRUPOS_PERSONALIZADO} grupos.",
+            )
+        categoria = {**categoria, "grupos": grupos_escolhidos}
 
     animais = [
         animal
