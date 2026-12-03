@@ -38,6 +38,7 @@ export default function Adivinha({ onBackHome }) {
   const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("");
   const [result, setResult] = useState(null);
+  const [score, setScore] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
   const didInitialize = useRef(false);
 
@@ -57,6 +58,7 @@ export default function Adivinha({ onBackHome }) {
       setAnimals(animalList);
       setGameId(game.gameId);
       setTotalHints(game.totalCaracteristicas);
+      setScore(game.score);
       setStatus("playing");
     } catch (requestError) {
       setMessage(requestError.message);
@@ -99,9 +101,11 @@ export default function Adivinha({ onBackHome }) {
       });
       if (data.correct) {
         setResult({ animal: data.animal, score: data.score, used: hints.length });
+        setScore(data.score);
         setStatus("won");
       } else {
-        setMessage("Ainda não! Escolha outro animal e tente novamente.");
+        setScore(data.score);
+        setMessage(`Ainda não! Você perdeu ${data.lostPoints} pontos. Escolha outro animal e tente novamente.`);
         const attemptedAnimal = animals.find((animal) => String(animal.id) === selectedId);
         if (attemptedAnimal) {
           setAttemptedAnimals((current) => current.some((animal) => animal.id === attemptedAnimal.id)
@@ -127,7 +131,8 @@ export default function Adivinha({ onBackHome }) {
         method: "POST",
         body: JSON.stringify({ gameId }),
       });
-      setResult({ animal: data.animal, used: data.used });
+      setResult({ animal: data.animal, used: data.used, score: data.score });
+      setScore(data.score);
       setStatus("lost");
     } catch (requestError) {
       setMessage(requestError.message);
@@ -165,12 +170,12 @@ export default function Adivinha({ onBackHome }) {
             <header className="adivinha-heading">
               <span className="eyebrow accent">Descubra o animal</span>
               <h1>Qual animal estou pensando?</h1>
-              <p>Peça pistas sem limite ou arrisque um palpite. Depois de revelar todas, as pistas se repetem; cada uma reduz sua pontuação.</p>
+              <p>Peça pistas sem limite ou arrisque um palpite. Depois de revelar todas, elas se repetem. Cada palpite incorreto reduz 20 pontos.</p>
             </header>
 
             <div className="adivinha-scoreline">
               <span><Lightbulb size={17} /> {hints.length} características reveladas</span>
-              <strong>{Math.max(0, totalHints - hints.length)} pontos possíveis</strong>
+              <strong>{score} pontos</strong>
             </div>
 
             <section className="hint-list" aria-label="Características reveladas" aria-live="polite">
@@ -245,7 +250,7 @@ export default function Adivinha({ onBackHome }) {
             {status === "won" ? (
               <p>Você descobriu usando {result.used} {result.used === 1 ? "característica" : "características"} e fez <strong>{result.score} pontos</strong>.</p>
             ) : (
-              <p>Você usou {result?.used} {result?.used === 1 ? "característica" : "características"} antes de desistir.</p>
+              <p>Você usou {result?.used} {result?.used === 1 ? "característica" : "características"} antes de desistir. Pontuação final: <strong>{result?.score ?? score} pontos</strong>.</p>
             )}
             <button type="button" className="primary-button" onClick={startGame}>
               <RotateCcw size={17} /> Jogar novamente

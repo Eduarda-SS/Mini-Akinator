@@ -4,7 +4,11 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from akinator_api.constants import MIN_PERGUNTAS_PERSONALIZADO
+from akinator_api.constants import (
+    ADIVINHA_PENALIDADE_ERRO,
+    ADIVINHA_PONTOS_INICIAIS,
+    MIN_PERGUNTAS_PERSONALIZADO,
+)
 from akinator_api.dependencies import get_repository, get_sessions
 from akinator_api.domain.models import normalizar_texto
 from akinator_api.repositories.animal_repository import AnimalRepository
@@ -53,8 +57,13 @@ def adivinha_start(
         "animal": animal_alvo,
         "ordem": ordem,
         "reveladas": 0,
+        "score": ADIVINHA_PONTOS_INICIAIS,
     }
-    return {"gameId": game_id, "totalCaracteristicas": len(ordem)}
+    return {
+        "gameId": game_id,
+        "totalCaracteristicas": len(ordem),
+        "score": ADIVINHA_PONTOS_INICIAIS,
+    }
 
 
 @router.post("/adivinha/hint")
@@ -96,10 +105,12 @@ def adivinha_guess(
     if animal_escolhido is None:
         raise HTTPException(status_code=404, detail="Animal não encontrado.")
     if animal_escolhido.id != jogo["animal"].id:
-        return {"correct": False}
+        perda = min(ADIVINHA_PENALIDADE_ERRO, jogo["score"])
+        jogo["score"] = max(0, jogo["score"] - ADIVINHA_PENALIDADE_ERRO)
+        return {"correct": False, "score": jogo["score"], "lostPoints": perda}
 
-    score = max(0, len(jogo["ordem"]) - jogo["reveladas"])
     nome = jogo["animal"].nome
+    score = jogo["score"]
     del sessions.guessing_games[payload.gameId]
     return {"correct": True, "animal": nome, "score": score}
 
@@ -112,7 +123,11 @@ def adivinha_give_up(
     jogo = sessions.guessing_games.pop(payload.gameId, None)
     if jogo is None:
         raise HTTPException(status_code=404, detail="Sessão de jogo não encontrada.")
-    return {"animal": jogo["animal"].nome, "used": jogo["reveladas"]}
+    return {
+        "animal": jogo["animal"].nome,
+        "used": jogo["reveladas"],
+        "score": jogo["score"],
+    }
 
 
 @router.post("/start", response_model=StartResponse)

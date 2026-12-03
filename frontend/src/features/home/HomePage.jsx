@@ -30,22 +30,23 @@ function Animator({ onLogin, onPlay, onPlayAdivinha, onPlayAdivinhaPersonalizado
 
           <div className="mode-actions">
             <button className="play-button" onClick={onPlay}>
-              Pensar em um animal
+              Batalhe contra o Animator
               <span>→</span>
             </button>
             <button className="play-button adivinha-button" onClick={onPlayAdivinha}>
-              Jogar Modo Adivinha
+              Jogue no Modo Adivinha
               <span>→</span>
             </button>
             <button className="play-button adivinha-button" onClick={onPlayAdivinhaPersonalizado}>
-              Jogar Modo Adivinha Personalizado
+              Jogue no Modo Adivinha Personalizado
+              <span>→</span>
+            </button>
+            <button className="play-button classificacao-button" onClick={onPlayClassificacao}>
+              Jogue no Modo Classificação
               <span>→</span>
             </button>
             <button className="play-button personalizado-button" onClick={onPlayPersonalizado}>
-              Jogar Modo Personalizado
-            </button>
-            <button className="play-button classificacao-button" onClick={onPlayClassificacao}>
-              Jogar Modo Classificação
+              Jogue no Modo de Classificação Personalizado
               <span>→</span>
             </button>
           </div>

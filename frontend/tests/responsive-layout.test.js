@@ -45,6 +45,9 @@ test("game controls fit narrow screens without fixed-width cards", () => {
   assert.match(ruleBlock(styles, ".game-card"), /width:\s*min\(100%,\s*760px\)/);
   assert.match(ruleBlock(mobile, ".game-page-shell"), /padding:\s*20px 12px/);
   assert.match(ruleBlock(mobile, ".game-card"), /padding:\s*20px 14px/);
+  assert.match(ruleBlock(mobile, ".game-topbar"), /flex-direction:\s*column/);
+  assert.match(ruleBlock(mobile, ".brand-pill"), /align-self:\s*flex-end/);
+  assert.match(ruleBlock(mobile, ".question-counter"), /padding-top:\s*4px/);
 });
 
 test("admin lists and dialogs adapt to mobile viewport widths", () => {

@@ -46,6 +46,7 @@ export default function Adivinha({ onBackHome }) {
   const [status, setStatus] = useState("ready");
   const [message, setMessage] = useState("");
   const [result, setResult] = useState(null);
+  const [score, setScore] = useState(0);
   const [isBusy, setIsBusy] = useState(false);
   const [maxAttempts, setMaxAttempts] = useState("");
   const [timeLimit, setTimeLimit] = useState("");
@@ -83,6 +84,7 @@ export default function Adivinha({ onBackHome }) {
       setAnimals(animalList);
       setGameId(game.gameId);
       setTotalHints(game.totalCaracteristicas);
+      setScore(game.score);
       setRemainingSeconds(minutes === null ? null : minutes * 60);
       setStatus("playing");
     } catch (requestError) {
@@ -122,8 +124,10 @@ export default function Adivinha({ onBackHome }) {
       });
       if (data.correct) {
         setResult({ animal: data.animal, score: data.score, used: hints.length });
+        setScore(data.score);
         setStatus("won");
       } else {
+        setScore(data.score);
         const attemptedAnimal = animals.find((animal) => String(animal.id) === selectedId);
         const nextAttempts = attemptedAnimals.length + (attemptedAnimal && !attemptedAnimals.some((animal) => animal.id === attemptedAnimal.id) ? 1 : 0);
         if (attemptedAnimal) {
@@ -136,11 +140,12 @@ export default function Adivinha({ onBackHome }) {
             method: "POST",
             body: JSON.stringify({ gameId }),
           });
-          setResult({ animal: reveal.animal, used: reveal.used });
+          setResult({ animal: reveal.animal, used: reveal.used, score: reveal.score });
+          setScore(reveal.score);
           setStatus("lost");
           return;
         }
-        setMessage("Ainda não! Escolha outro animal e tente novamente.");
+        setMessage(`Ainda não! Você perdeu ${data.lostPoints} pontos. Escolha outro animal e tente novamente.`);
         setSearch("");
         setSelectedId("");
       }
@@ -161,6 +166,7 @@ export default function Adivinha({ onBackHome }) {
         body: JSON.stringify({ gameId }),
       });
       setResult({ animal: data.animal, used: data.used, message: reason });
+      setScore(data.score);
       setStatus("lost");
     } catch (requestError) {
       setMessage(requestError.message);
@@ -222,12 +228,12 @@ export default function Adivinha({ onBackHome }) {
             <header className="adivinha-heading">
               <span className="eyebrow accent">Descubra o animal</span>
               <h1>Qual animal estou pensando?</h1>
-              <p>Peça pistas ou arrisque um palpite. Depois de revelar todas, as pistas se repetem; cada uma reduz sua pontuação.</p>
+              <p>Peça pistas ou arrisque um palpite. Depois de revelar todas, elas se repetem. Cada palpite incorreto reduz 20 pontos.</p>
             </header>
 
             <div className="adivinha-scoreline">
               <span><Lightbulb size={17} /> {hints.length} características reveladas</span>
-              <strong>{Math.max(0, totalHints - hints.length)} pontos possíveis</strong>
+              <strong>{score} pontos</strong>
               {remainingSeconds !== null && <strong role="timer">Tempo: {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, "0")}</strong>}
               {maxAttempts && <strong>{attemptedAnimals.length}/{maxAttempts} palpites errados</strong>}
             </div>
@@ -304,7 +310,7 @@ export default function Adivinha({ onBackHome }) {
             {status === "won" ? (
               <p>Você descobriu usando {result.used} {result.used === 1 ? "característica" : "características"} e fez <strong>{result.score} pontos</strong>.</p>
             ) : (
-              <p>{result?.message || `Você usou ${result?.used} ${result?.used === 1 ? "característica" : "características"} antes de desistir.`}</p>
+              <p>{result?.message || `Você usou ${result?.used} ${result?.used === 1 ? "característica" : "características"} antes de desistir.`} Pontuação final: <strong>{result?.score ?? score} pontos</strong>.</p>
             )}
             <button type="button" className="primary-button" onClick={() => setStatus("ready")}>
               <RotateCcw size={17} /> Jogar novamente

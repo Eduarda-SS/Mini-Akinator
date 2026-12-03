@@ -567,14 +567,20 @@
   }
 
   .game-topbar {
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
 
   .brand-pill {
-    margin-left: auto;
+    align-self: flex-end;
+    margin-left: 0;
     padding: 8px 12px;
     font-size: 10px;
+  }
+
+  .question-counter {
+    padding-top: 4px;
   }
 
   .question-box {
