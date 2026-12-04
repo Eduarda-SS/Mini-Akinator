@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Layers, RotateCcw, Trophy, X } from "lucide-react";
 import "../styles/GamePage.css";
 import "../styles/ClassificationPage.css";
@@ -24,10 +24,12 @@ async function requestApi(path, options = {}) {
   return data;
 }
 
-export default function Classificacao({ onBackHome }) {
+// config (opcional): { categoria, totalRodadas, grupos }, enviada pelo modo personalizado.
+// Sem config, a tela funciona como o modo Classificação normal.
+export default function Classificacao({ onBackHome, config = null }) {
   const [categorias, setCategorias] = useState([]);
-  const [categoriaId, setCategoriaId] = useState("");
-  const [rodadas, setRodadas] = useState(5);
+  const [categoriaId, setCategoriaId] = useState(config?.categoria ?? "");
+  const [rodadas, setRodadas] = useState(config?.totalRodadas ?? 5);
   const [status, setStatus] = useState("setup");
   const [gameId, setGameId] = useState("");
   const [rodada, setRodada] = useState(null);
@@ -36,6 +38,7 @@ export default function Classificacao({ onBackHome }) {
   const [acertos, setAcertos] = useState(0);
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const iniciouAutomaticamente = useRef(false);
 
   const categoriaAtual = categorias.find((categoria) => categoria.id === categoriaId) ?? null;
 
@@ -47,7 +50,8 @@ export default function Classificacao({ onBackHome }) {
       const lista = dados.categorias ?? [];
       setCategorias(lista);
       setCategoriaId((atual) => atual || lista[0]?.id || "");
-      setStatus("setup");
+      // Só volta para o setup se estava em erro; não sobrescreve "playing"
+      setStatus((atual) => (atual === "error" ? "setup" : atual));
     } catch (requestError) {
       setErro(requestError.message);
       setStatus("error");
@@ -67,7 +71,11 @@ export default function Classificacao({ onBackHome }) {
     try {
       const dados = await requestApi("/api/classificacao/start", {
         method: "POST",
-        body: JSON.stringify({ categoria: categoriaId, totalRodadas: rodadas }),
+        body: JSON.stringify({
+          categoria: categoriaId,
+          totalRodadas: rodadas,
+          grupos: config?.grupos,
+        }),
       });
       setGameId(dados.gameId);
       setRodada(dados.rodada);
@@ -82,6 +90,13 @@ export default function Classificacao({ onBackHome }) {
       setOcupado(false);
     }
   }
+
+  // Modo personalizado: inicia a partida sozinho com a configuração recebida
+  useEffect(() => {
+    if (!config || iniciouAutomaticamente.current) return;
+    iniciouAutomaticamente.current = true;
+    iniciarJogo();
+  }, []);
 
   async function responder(grupoId) {
     if (ocupado || !rodada) return;
@@ -115,7 +130,7 @@ export default function Classificacao({ onBackHome }) {
   }
 
   function tentarNovamente() {
-    if (categorias.length) {
+    if (config || categorias.length) {
       iniciarJogo();
     } else {
       carregarCategorias();
@@ -279,6 +294,17 @@ export default function Classificacao({ onBackHome }) {
 
           {erro && <p className="api-error" role="alert">{erro}</p>}
           {ocupado && <p className="small-copy" aria-live="polite">Conferindo resposta...</p>}
+        </section>
+      </main>
+    );
+  }
+
+  // Modo personalizado: não mostra o setup do modo normal enquanto a partida carrega
+  if (config && status === "setup") {
+    return (
+      <main className="game-page-shell">
+        <section className="game-card classificacao-card" aria-live="polite">
+          <p className="small-copy">Sorteando animais...</p>
         </section>
       </main>
     );

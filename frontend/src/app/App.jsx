@@ -3,7 +3,7 @@ import AdminLoginPage from "../features/admin/auth/AdminLoginPage.jsx";
 import GamePage from "../features/game/pages/GamePage.jsx";
 import GuessModePage from "../features/game/pages/GuessModePage.jsx";
 import PersonalizedGuessPage from "../features/game/pages/PersonalizedGuessPage.jsx";
-import PersonalizedGamePage from "../features/game/pages/PersonalizedGamePage.jsx";
+import PersonalizedClassificationPage from "../features/game/pages/PersonalizedClassificationPage.jsx";
 import ClassificationPage from "../features/game/pages/ClassificationPage.jsx";
 import HomePage from "../features/home/HomePage.jsx";
 import { getInitialPage, withoutPageQuery } from "./navigation.js";
@@ -113,8 +113,9 @@ export default function App() {
   }
 
   if (page === "personalizado") {
-    return <PersonalizedGamePage onBackHome={() => setPage("home")} />;
+    return <PersonalizedClassificationPage onBackHome={() => setPage("home")} />;
   }
+
   if (page === "classificacao") {
     return <ClassificationPage onBackHome={() => setPage("home")} />;
   }
